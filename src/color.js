@@ -8,7 +8,7 @@ import * as T from './util.js';
 export const FG = {DARK: 0, LIGHT: 1, MODERATE: 2};
 export const BgRGBA = {DARK: [0.14, 0.14, 0.14, 1], LIGHT: [0.9, 0.9, 0.9, 1]};
 
-const BgHex = T.vmap(BgRGBA, v => `#${new Uint8Array(v.map(x => Math.round(x * 255))).toHex()}`);
+const BgHex = T.vmap(BgRGBA, v => `#${Uint8Array.from(v, x => Math.round(x * 255)).toHex()}`);
 const Accent = {
     blue:   '#3584e4', teal:   '#2190a4', green: '#3a944a',
     yellow: '#c88800', orange: '#ed5b00', red:   '#e62d42',
@@ -16,7 +16,7 @@ const Accent = {
 }; // from https://gitlab.gnome.org/GNOME/gnome-shell/-/blob/main/src/st/st-theme-context.c
 const Accents = Object.keys(Accent);
 
-export const specify = (dark, accent) => ({SZ_BGCOLOR: dark ? BgHex.DARK : BgHex.LIGHT, SZ_ACCENT_COLOR: Accent[accent]});
+export const resolve = (dark, accent) => ({SZ_BGCOLOR: dark ? BgHex.DARK : BgHex.LIGHT, SZ_ACCENT_COLOR: Accent[accent]});
 
 export class Palette {
     constructor() {

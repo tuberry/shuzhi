@@ -23,7 +23,7 @@ const {$, $_, $$} = T;
 const Style = {SYSTEM: 0, LIGHT: 1, DARK: 2};
 const Dark = {LUCK: 0, WAVE: 1, OVAL: 2, BLOB: 3, CLOUD: 4};
 const Light = {LUCK: 0, WAVE: 1, OVAL: 2, BLOB: 3, TREE: 4};
-const Src = {CMD: 0, TEXT: 1, IMAGE: 2, ONLINE: 3};
+const Input = {CMD: 0, TEXT: 1, IMAGE: 2, ONLINE: 3};
 const Re = {NONE: 0, SKETCH: 1, MOTTO: 2, BOTH: 3};
 const BG = {LIGHT: 'picture-uri', DARK: 'picture-uri-dark'};
 const IF = {ACCENT: 'accent-color', SCALE: 'text-scaling-factor', STYLE: 'color-scheme'};
@@ -46,7 +46,7 @@ const MT = {
     get({motto, level, dark, [IF.ACCENT]: accent}) { // -> [text, image]
         let style = dark ? 'd' : 'l';
         let text = this.$find(motto, 'text', level ? 'h' : 'v', style);
-        return text ? [this.$form(Color.specify(dark, accent), motto[text], motto.seal), null]
+        return text ? [this.$form(Color.resolve(dark, accent), motto[text], motto.seal), null]
             : [null, motto[this.$find(motto, 'image', style)] ?? ''];
     },
     copy(host) {
@@ -72,8 +72,8 @@ class ShuZhi extends F.Mortal {
         this.$set = new F.Setting(gset).tie(this, [
             K.BCK, [K.ACT, null, x => this.palette.saveAccent(x)],
             [K.MENU, null, x => this.$src.menu.toggle(x)],
-            [K.SPAN, null, x => this.$src.cycle.reload(x)],
-            [K.RFS, null, x => this.$src.cycle.toggle(x)],
+            [K.SPAN, null, x => this.$src.tick.reload(x)],
+            [K.RFS, null, x => this.$src.tick.toggle(x)],
         ], [K.SRC, K.SRCT], null, () => this.$redraw(Re.BOTH), [
             [K.CLR, null, () => [this.waving]],
             [K.CLST, null, () => [this.waving]],
@@ -88,12 +88,17 @@ class ShuZhi extends F.Mortal {
     }
 
     $buildSources() {
-        let cancel = new F.Source.Cancel(),
-            cycle = new F.Source.Timer(() => [() => this.$redraw(Re.BOTH), this[K.SPAN] * 60000], false, null, this[K.RFS]),
-            menu = new F.Source.Injector([Main.layoutManager, {_addBackgroundMenu: (a, f, xs) => { f.apply(a, xs); this.$amendBgMenu(xs); }}], this[K.MENU],
-                () => { if(global.stage.peek_stage_views().length) Main.layoutManager.screenTransition.run(); Main.layoutManager._updateBackgrounds(); }), // HACK: workaround for flickering when _updateBackgrounds & mutter devkit compatibility
+        let nix = new F.Source.Cancel(),
+            menu = new F.Source(() => [
+                new F.Source.Injector(Main.layoutManager, '_addBackgroundMenu', (a, f, xs) => { f.apply(a, xs); this.$amendBgMenu(xs); }),
+                new F.Source(...Array(2).fill(() => {
+                    if(global.stage.peek_stage_views().length) Main.layoutManager.screenTransition.run(); // HACK: workaround for flickering when _updateBackgrounds & mutter devkit compatibility
+                    Main.layoutManager._updateBackgrounds();
+                })),
+            ], F.drop, this[K.MENU]),
+            tick = new F.Source.Timer(() => this.$redraw(Re.BOTH), this[K.SPAN] * 60000, false, this[K.RFS]),
             dog = new F.Source.Handler(Main.layoutManager, 'monitors-changed', (() => this.$onMonitorsChange())[$].call());
-        this.$src = F.Source.tie(this, {cancel, cycle, menu}, dog);
+        this.$src = F.Source.tie(this, {nix, tick, menu}, dog);
         this.$buildWidgets();
     }
 
@@ -121,8 +126,8 @@ class ShuZhi extends F.Mortal {
 
     $amendBgMenu([bgManager]) {
         let menu = bgManager.backgroundActor._backgroundMenu;
-        F.free(menu._settingsActions, 'gnome-background-panel.desktop'); // remove 'Change Background...' item
-        let refresh = (x = Re.BOTH) => { this.$src.cycle.reload(); this.$redraw(x); };
+        F.drop(menu._settingsActions, 'gnome-background-panel.desktop'); // remove 'Change Background...' item
+        let refresh = (x = Re.BOTH) => { this.$src.tick.reload(); this.$redraw(x); };
         [
             new M.ToolItem([{
                 fresh: [() => { menu.close(); refresh(); }, 'view-refresh-symbolic'],
@@ -158,10 +163,10 @@ class ShuZhi extends F.Mortal {
     getMotto() {
         return Promise.try(() => {
             switch(this[K.SRCT]) {
-            case Src.CMD: return MT.load(this[K.SRC], this.$src.cancel.reborn(), this.colour);
-            case Src.TEXT: return MT.parse(this[K.SRC]);
-            case Src.IMAGE: return {image: this[K.SRC]};
-            case Src.ONLINE: return MT.fetch(this.$src.cancel.reborn());
+            case Input.CMD: return MT.load(this[K.SRC], this.$src.nix.reborn(), this.colour);
+            case Input.TEXT: return MT.parse(this[K.SRC]);
+            case Input.IMAGE: return {image: this[K.SRC]};
+            case Input.ONLINE: return MT.fetch(this.$src.nix.reborn());
             }
         }).catch(e => {
             if(F.Source.Cancel.expected(e)) throw e;
