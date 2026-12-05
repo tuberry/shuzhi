@@ -21,9 +21,9 @@ const PANEL = 1 / 30;
 const add = (u, v) => u + v;
 const cosp = t => Math.cos(t * Math.PI);
 const sinp = t => Math.sin(t * Math.PI);
-const p2ct = (r, t) => [r * cosp(t), r * sinp(t)];
-const translate = ([x, y]) => [[1, 0, x], [0, 1, y]];
-const move = (a, r, t) => zipWith(add, a, p2ct(r, t));
+const cart = (r, t) => [r * cosp(t), r * sinp(t)];
+const xlat = ([x, y]) => [[1, 0, x], [0, 1, y]];
+const move = (a, r, t) => zipWith(add, a, cart(r, t));
 const swap = (a, i, j) => ([a[i], a[j]] = [a[j], a[i]]);
 const scanl = (f, a, xs) => xs.flatMap(x => (a = f(x, a)));
 const rotate = t => [[cosp(t), sinp(t), 0], [-sinp(t), cosp(t), 0]];
@@ -488,7 +488,7 @@ const Flower = {
             st = R.gauss(1 / 2, 1 / 9), // shear theta
             rt = 1 - Math.abs(st * 2 - 1), // shear ratio
             stop = pie(T.array(n, () => R.gauss(1, 1 / 2 - rt)), dt),
-            cast = (r, t) => affine(p2ct(r, t), [[1, cosp(st) * rt, 0], [0, sinp(st) * rt, 0]], it, translate([x, y]));
+            cast = (r, t) => affine(cart(r, t), [[1, cosp(st) * rt, 0], [0, sinp(st) * rt, 0]], it, xlat([x, y]));
         return [scanl(add, 0, stop).map((s, i) => [i, i + 1].map(j => [0.05, 0.1, 1].map(r => cast(r * l, s + j * dt)))), sinp(st) * rt > 0.6];
     },
     draw: (cr, pts, color) => {

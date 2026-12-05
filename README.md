@@ -1,3 +1,6 @@
+<!-- SPDX-FileCopyrightText: tuberry -->
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+
 # 数枝 | Shuzhi
 
 受[几枝](https://github.com/unicar9/jizhi)启发的 GNOME Shell 格言壁纸生成扩展。
