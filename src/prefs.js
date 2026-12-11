@@ -18,7 +18,7 @@ class ShuzhiPrefs extends UI.Page {
         return this.$lap(
             [new UI.Check(K.MENU), [_('_Background menu')]],
             [new UI.Check(K.ACT), [_('_Set accent color')]],
-            [new UI.Check(K.RFS), [_('_Auto refresh')], new UI.Spin(K.SPAN, 10, 300, 30, _('min'))],
+            [new UI.Check(K.RFS), [_('_Auto refresh')], new UI.Spin(K.TICK, 10, 300, 30, _('min'))],
             [new UI.Check(K.CLR), [_('_Color name')], new UI.Drop(K.CLST, [_('Watermark'), _('Highlight')], _('Color style')),
                 new UI.Font(K.CLFT, {level: Gtk.FontLevel.FACE, tooltipText: _('Color font')})],
             [[_('_Gen picture')], new UI.File(K.PATH, {folder: true, open: true}, {tooltipText: _('Picture location')}),

@@ -15,7 +15,7 @@ export const Key = {
     DSKT: 'dark-sketch-type',
     ORNT: 'text-orientation',
     PATH: 'picture-location',
-    SPAN: 'refresh-interval',
+    TICK: 'refresh-interval',
     LSKT: 'light-sketch-type',
     SRCT: 'motto-source-type',
 };

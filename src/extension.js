@@ -72,7 +72,7 @@ class ShuZhi extends F.Mortal {
         this.$set = new F.Setting(gset).tie(this, [
             K.BCK, [K.ACT, null, x => this.palette.saveAccent(x)],
             [K.MENU, null, x => this.$src.menu.toggle(x)],
-            [K.SPAN, null, x => this.$src.tick.reload(x)],
+            [K.TICK, null, x => this.$src.tick.reload(x)],
             [K.RFS, null, x => this.$src.tick.toggle(x)],
         ], [K.SRC, K.SRCT], null, () => this.$redraw(Re.BOTH), [
             [K.CLR, null, () => [this.waving]],
@@ -91,12 +91,12 @@ class ShuZhi extends F.Mortal {
         let nix = new F.Source.Cancel(),
             menu = new F.Source(() => [
                 new F.Source.Injector(Main.layoutManager, '_addBackgroundMenu', (a, f, xs) => { f.apply(a, xs); this.$amendBgMenu(xs); }),
-                new F.Source(...Array(2).fill(() => {
+                new F.Source(...(x => [x, x])(() => {
                     if(global.stage.peek_stage_views().length) Main.layoutManager.screenTransition.run(); // HACK: workaround for flickering when _updateBackgrounds & mutter devkit compatibility
                     Main.layoutManager._updateBackgrounds();
                 })),
             ], F.drop, this[K.MENU]),
-            tick = new F.Source.Timer(() => this.$redraw(Re.BOTH), this[K.SPAN] * 60000, false, this[K.RFS]),
+            tick = new F.Source.Timer(() => this.$redraw(Re.BOTH), this[K.TICK] * 60000, false, this[K.RFS]),
             dog = new F.Source.Handler(Main.layoutManager, 'monitors-changed', (() => this.$onMonitorsChange())[$].call());
         this.$src = F.Source.tie(this, {nix, tick, menu}, dog);
         this.$buildWidgets();

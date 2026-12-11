@@ -42,7 +42,7 @@ It's quite the same as installing from:
 - Support [Pango](https://docs.gtk.org/Pango/pango_markup.html) markups or images, see also [\_shuzhi.sh](/cli/_shuzhi.sh) or [\_shuzhi.js](/cli/_shuzhi.js) for reference;
 - If you don't want to bother with scripting, set the motto source as `Online` to use [jinrishici] as source. **Note that this project is not affiliated with jinrishici in any way**;
 
-## Contributions
+## Contributing
 
 Feel free to open issues/discussions in the repo for any questions or ideas, **particularly before making significant changes or introducing new features**.
 
